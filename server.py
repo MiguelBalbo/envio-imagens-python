@@ -11,6 +11,13 @@ def tratar_cliente(client_socket, address):
         # Define o caminho da pasta Pictures do usuário atual
         save_dir = os.path.expanduser("~/Pictures")
         os.makedirs(save_dir, exist_ok=True)
+        
+        # Lê os 255 bytes que contêm a extensão
+        extensao = client_socket.recv(255).strip(b'\x00').decode('utf-8')
+        
+        # Se vier vazio, vira bin
+        if not extensao:
+            extensao = ".bin"
 
         #inicializa o sha256
         sha256 = hashlib.sha256()
@@ -28,7 +35,7 @@ def tratar_cliente(client_socket, address):
                 f.write(data)
                 sha256.update(data)
         
-        filepath = os.path.join(save_dir, f"{sha256.hexdigest()}.png")
+        filepath = os.path.join(save_dir, f"{sha256.hexdigest()}{extensao}")
 
         os.rename(temp_filepath, filepath)
         print(f"[+] Arquivo salvo com sucesso em {filepath}")
@@ -40,10 +47,9 @@ def tratar_cliente(client_socket, address):
 if __name__ == "__main__":
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        # easter egg - porta é o número da fatec
-        s.bind(("0.0.0.0", 2983))
+        s.bind(("0.0.0.0", 8080))
         s.listen(1)
-        print("[*] Servidor aguardando conexões na porta 2983...")
+        print("[*] Servidor aguardando conexões na porta 8080...")
         while True:
             try:
                 (client, address) = s.accept()
